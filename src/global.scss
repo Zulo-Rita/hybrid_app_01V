@@ -1,37 +1,57 @@
 /*
- * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
+ * Field Reporter – Global Styles
+ * Dark, professional, field-grade UI
  */
 
-/* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+:root {
+  --ion-background-color: #0a0e1a;
+  --ion-text-color: #f1f5f9;
+  --ion-color-primary: #38bdf8;
+  --ion-color-primary-contrast: #0a0e1a;
+  --ion-color-primary-shade: #2ea8de;
+  --ion-color-primary-tint: #5dcdfb;
+  --ion-color-danger: #ef4444;
+  --ion-color-success: #22c55e;
+  --ion-color-warning: #f59e0b;
+  --ion-color-medium: #64748b;
+  --ion-toolbar-background: #0a0e1a;
+  --ion-item-background: #111827;
+  --ion-card-background: #111827;
+  --ion-border-color: #1e293b;
+}
 
-/* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+// Global resets
+* {
+  box-sizing: border-box;
+}
 
-/* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+ion-content {
+  --padding-start: 0;
+  --padding-end: 0;
+}
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+// Subtle back button color
+ion-back-button {
+  --color: #94a3b8;
+}
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import "@ionic/angular/css/palettes/dark.system.css";
+// Smooth page transitions
+ion-router-outlet {
+  animation: none;
+}
+
+// Custom alert styling
+ion-alert {
+  --background: #111827;
+  --color: #f1f5f9;
+  .alert-title { color: #f8fafc; font-weight: 700; }
+  .alert-message { color: #94a3b8; }
+  .alert-button-role-destructive { color: #ef4444 !important; }
+}
+
+// Toast
+ion-toast.toast-success {
+  --background: #111827;
+  --color: #4ade80;
+  --border-radius: 12px;
+}

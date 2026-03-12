@@ -1,0 +1,177 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="onDiscard()" fill="clear">
+        <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>New Report</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="onSubmit()" [disabled]="!isValid" class="save-btn" fill="solid" color="primary">
+        Save
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="capture-content" fullscreen>
+
+  <!-- ── Photo Section ── -->
+  <div class="section-label">
+    <ion-icon name="camera-outline"></ion-icon> Photo
+  </div>
+
+  <div class="photo-area" *ngIf="!photoDataUrl">
+    <div class="photo-placeholder">
+      <ion-icon name="image-outline" class="placeholder-icon"></ion-icon>
+      <p>No photo selected</p>
+    </div>
+    <div class="photo-buttons">
+      <ion-button expand="block" fill="outline" class="photo-btn" (click)="onTakePhoto()">
+        <ion-icon name="camera" slot="start"></ion-icon>
+        Take Photo
+      </ion-button>
+      <ion-button expand="block" fill="outline" class="photo-btn" (click)="onPickGallery()">
+        <ion-icon name="images" slot="start"></ion-icon>
+        Gallery
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="photo-preview" *ngIf="photoDataUrl">
+    <img [src]="photoDataUrl" alt="Field photo" class="preview-img" />
+    <ion-button class="remove-photo" fill="clear" (click)="removePhoto()">
+      <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <!-- ── Title & Description ── -->
+  <div class="section-label">
+    <ion-icon name="create-outline"></ion-icon> Details
+  </div>
+
+  <ion-list lines="none" class="form-list">
+    <ion-item class="form-item">
+      <ion-input
+        [(ngModel)]="title"
+        placeholder="Report title *"
+        maxlength="100"
+        clearInput
+      ></ion-input>
+    </ion-item>
+    <ion-item class="form-item">
+      <ion-textarea
+        [(ngModel)]="description"
+        placeholder="Describe what you observed…"
+        rows="3"
+        autoGrow
+      ></ion-textarea>
+    </ion-item>
+  </ion-list>
+
+  <!-- ── Category ── -->
+  <div class="section-label">
+    <ion-icon name="grid-outline"></ion-icon> Category
+  </div>
+  <div class="chip-grid">
+    <div
+      class="cat-chip"
+      *ngFor="let cat of categories"
+      [class.selected]="category === cat.value"
+      (click)="category = cat.value"
+    >
+      <span class="cat-emoji">{{ cat.icon }}</span>
+      <span>{{ cat.label }}</span>
+    </div>
+  </div>
+
+  <!-- ── Severity ── -->
+  <div class="section-label">
+    <ion-icon name="alert-circle-outline"></ion-icon> Severity
+  </div>
+  <div class="severity-row">
+    <div
+      class="sev-btn"
+      *ngFor="let sev of severities"
+      [class.selected]="severity === sev.value"
+      [style.--sev-color]="sev.color"
+      (click)="severity = sev.value"
+    >
+      {{ sev.label }}
+    </div>
+  </div>
+
+  <!-- ── Location ── -->
+  <div class="section-label">
+    <ion-icon name="location-outline"></ion-icon> Location
+  </div>
+
+  <div class="location-card" *ngIf="!latitude">
+    <ion-button expand="block" fill="outline" class="loc-btn" (click)="onGetLocation()" [disabled]="locationLoading">
+      <ion-spinner *ngIf="locationLoading" name="crescent" slot="start"></ion-spinner>
+      <ion-icon *ngIf="!locationLoading" name="navigate-outline" slot="start"></ion-icon>
+      {{ locationLoading ? 'Getting location…' : 'Get Current Location' }}
+    </ion-button>
+  </div>
+
+  <ion-list lines="none" class="form-list" *ngIf="latitude">
+    <ion-item class="form-item location-display">
+      <ion-icon name="pin" slot="start" color="danger"></ion-icon>
+      <ion-label>
+        <p class="loc-name">{{ locationName || 'Location captured' }}</p>
+        <p class="loc-coords">{{ latitude | number:'1.4-4' }}, {{ longitude | number:'1.4-4' }}</p>
+      </ion-label>
+      <ion-button slot="end" fill="clear" color="danger" (click)="clearLocation()">
+        <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <!-- ── Tags ── -->
+  <div class="section-label">
+    <ion-icon name="pricetag-outline"></ion-icon> Tags
+  </div>
+  <ion-list lines="none" class="form-list">
+    <ion-item class="form-item">
+      <ion-input
+        [(ngModel)]="tagsInput"
+        placeholder="road, bridge, urgent (comma-separated)"
+      ></ion-input>
+    </ion-item>
+  </ion-list>
+
+  <!-- ── Weather ── -->
+  <div class="section-label">
+    <ion-icon name="partly-sunny-outline"></ion-icon> Weather Conditions
+  </div>
+  <div class="weather-chips">
+    <div
+      class="weather-chip"
+      *ngFor="let w of ['Sunny','Cloudy','Rainy','Windy','Foggy','Stormy']"
+      [class.selected]="weather === w"
+      (click)="weather = w"
+    >{{ w }}</div>
+  </div>
+
+  <div style="height: 80px"></div>
+</ion-content>
+
+<!-- Tab Bar -->
+<ion-tab-bar>
+  <ion-tab-button routerLink="/home">
+    <ion-icon name="home-outline"></ion-icon>
+    <ion-label>Home</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/capture" routerLinkActive="tab-active">
+    <ion-icon name="camera-outline"></ion-icon>
+    <ion-label>Capture</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/reports">
+    <ion-icon name="list-outline"></ion-icon>
+    <ion-label>Reports</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/settings">
+    <ion-icon name="settings-outline"></ion-icon>
+    <ion-label>Settings</ion-label>
+  </ion-tab-button>
+</ion-tab-bar>

@@ -1,0 +1,111 @@
+<ion-header class="ion-no-border" *ngIf="report">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/reports" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Report Detail</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" color="danger" (click)="confirmDelete()">
+        <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="detail-content" fullscreen *ngIf="report">
+  <!-- Photo Hero -->
+  <div class="photo-hero" *ngIf="report.photoDataUrl">
+    <img [src]="report.photoDataUrl" alt="Field photo" class="hero-img" />
+    <div class="hero-overlay">
+      <div class="sev-badge-large" [style.background]="severityColors[report.severity]">
+        {{ report.severity }}
+      </div>
+    </div>
+  </div>
+
+  <!-- No Photo Header -->
+  <div class="no-photo-header" *ngIf="!report.photoDataUrl">
+    <div class="np-accent-bar" [style.background]="severityColors[report.severity]"></div>
+    <div class="sev-badge-large" [style.background]="severityColors[report.severity]">
+      {{ report.severity }}
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="detail-body">
+    <!-- Title & Category -->
+    <div class="title-section">
+      <span class="detail-category">
+        {{ categoryLabels[report.category] }}
+      </span>
+      <h1 class="detail-title">{{ report.title }}</h1>
+      <p class="detail-date">
+        <ion-icon name="time-outline"></ion-icon>
+        {{ formatDate(report.timestamp) }}
+      </p>
+    </div>
+
+    <!-- Description -->
+    <div class="detail-section" *ngIf="report.description">
+      <h3 class="section-h">Description</h3>
+      <p class="detail-desc">{{ report.description }}</p>
+    </div>
+
+    <!-- Location -->
+    <div class="detail-section" *ngIf="report.latitude">
+      <h3 class="section-h">Location</h3>
+      <div class="loc-row">
+        <ion-icon name="location" color="danger"></ion-icon>
+        <div>
+          <p class="loc-name">{{ report.locationName || 'Location captured' }}</p>
+          <p class="loc-coords">{{ report.latitude | number:'1.4-4' }}, {{ report.longitude | number:'1.4-4' }}</p>
+        </div>
+        <ion-button
+          *ngIf="openMapUrl"
+          class="map-open-btn"
+          size="small"
+          fill="outline"
+          [href]="openMapUrl"
+          target="_blank"
+        >
+          <ion-icon name="open-outline" slot="start"></ion-icon>
+          Maps
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div class="detail-section" *ngIf="report.tags.length > 0">
+      <h3 class="section-h">Tags</h3>
+      <div class="tags-wrap">
+        <span class="detail-tag" *ngFor="let tag of report.tags">#{{ tag }}</span>
+      </div>
+    </div>
+
+    <!-- Weather -->
+    <div class="detail-section" *ngIf="report.weather">
+      <h3 class="section-h">Weather</h3>
+      <p class="detail-weather">
+        <ion-icon name="partly-sunny-outline"></ion-icon> {{ report.weather }}
+      </p>
+    </div>
+
+    <!-- Sync Status -->
+    <div class="sync-row">
+      <div class="sync-info">
+        <ion-icon
+          [name]="report.synced ? 'cloud-done' : 'cloud-upload-outline'"
+          [style.color]="report.synced ? '#4ade80' : '#94a3b8'"
+        ></ion-icon>
+        <span [style.color]="report.synced ? '#4ade80' : '#94a3b8'">
+          {{ report.synced ? 'Synced to server' : 'Not yet synced' }}
+        </span>
+      </div>
+      <ion-button fill="outline" size="small" (click)="toggleSync()" class="sync-toggle-btn">
+        {{ report.synced ? 'Mark unsynced' : 'Mark synced' }}
+      </ion-button>
+    </div>
+  </div>
+
+  <div style="height: 40px"></div>
+</ion-content>

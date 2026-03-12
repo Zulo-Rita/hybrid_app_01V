@@ -1,20 +1,164 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
+<ion-header class="ion-no-border">
+  <ion-toolbar color="transparent">
+    <ion-title class="logo-title">
+      <span class="logo-icon">📡</span> FieldReport
     </ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/settings" fill="clear">
+        <ion-icon name="settings-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
-
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+<ion-content class="home-content" fullscreen>
+  <!-- Hero Section -->
+  <div class="hero-section">
+    <div class="hero-text">
+      <p class="greeting">{{ greeting }}, Reporter</p>
+      <h1 class="hero-title">Field<br /><span class="accent">Reporter</span></h1>
+      <p class="hero-subtitle">Document. Locate. Report.</p>
+    </div>
+    <div class="hero-badge">
+      <span class="badge-count">{{ stats.today }}</span>
+      <span class="badge-label">today</span>
+    </div>
   </div>
+
+  <!-- Stats Row -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <ion-icon name="document-text-outline" class="stat-icon blue"></ion-icon>
+      <span class="stat-value">{{ stats.total }}</span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat-card">
+      <ion-icon name="warning-outline" class="stat-icon red"></ion-icon>
+      <span class="stat-value">{{ stats.critical }}</span>
+      <span class="stat-label">Critical</span>
+    </div>
+    <div class="stat-card">
+      <ion-icon name="cloud-upload-outline" class="stat-icon green"></ion-icon>
+      <span class="stat-value">{{ stats.unsynced }}</span>
+      <span class="stat-label">Pending</span>
+    </div>
+  </div>
+
+  <!-- Primary CTA -->
+  <div class="cta-section">
+    <div class="cta-row">
+      <ion-button expand="block" class="capture-btn" (click)="goCapture()">
+        <ion-icon name="camera" slot="start"></ion-icon>
+        Capture New Report
+      </ion-button>
+      <ion-button class="info-btn" fill="outline" id="capture-info-trigger" (click)="showCaptureInfo($event)">
+        <ion-icon name="information-circle-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Capture Info Popover -->
+  <ion-popover
+    trigger="capture-info-trigger"
+    triggerAction="click"
+    [isOpen]="isPopoverOpen"
+    (didDismiss)="isPopoverOpen = false"
+    side="top"
+    alignment="end"
+    [showBackdrop]="true"
+  >
+    <ng-template>
+      <div class="popover-content">
+        <p class="popover-title">
+          <ion-icon name="camera-outline"></ion-icon> Capture New Report
+        </p>
+        <ul class="popover-list">
+          <li>
+            <ion-icon name="camera-outline"></ion-icon>
+            Capture or import a georeferenced photo via device camera or gallery
+          </li>
+          <li>
+            <ion-icon name="navigate-outline"></ion-icon>
+            Acquire GPS coordinates using device geolocation API (±3m accuracy)
+          </li>
+          <li>
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            Classify incident by category and severity level
+          </li>
+          <li>
+            <ion-icon name="save-outline"></ion-icon>
+            Persist report locally with sync-ready payload
+          </li>
+        </ul>
+        <p class="popover-note">Data is stored on-device until manually synced to server.</p>
+      </div>
+    </ng-template>
+  </ion-popover>
+
+  <!-- Recent Reports -->
+  <div class="section-header">
+    <h2>Recent Reports</h2>
+    <ion-button fill="clear" size="small" (click)="goReports()">
+      View all <ion-icon name="chevron-forward" slot="end"></ion-icon>
+    </ion-button>
+  </div>
+
+  <div class="recent-list" *ngIf="recentReports.length > 0; else emptyState">
+    <ion-card
+      class="report-card"
+      *ngFor="let report of recentReports"
+      (click)="goDetail(report.id)"
+      button
+    >
+      <div class="card-severity-bar" [style.background]="severityColors[report.severity]"></div>
+      <ion-card-content>
+        <div class="card-top">
+          <span class="category-chip">{{ report.category }}</span>
+          <span
+            class="severity-badge"
+            [style.background]="severityColors[report.severity] + '22'"
+            [style.color]="severityColors[report.severity]"
+          >{{ report.severity }}</span>
+        </div>
+        <h3 class="card-title">{{ report.title }}</h3>
+        <p class="card-desc">{{ report.description }}</p>
+        <div class="card-footer">
+          <span class="card-meta" *ngIf="report.locationName">
+            <ion-icon name="location-outline"></ion-icon> {{ report.locationName }}
+          </span>
+          <span class="card-time">{{ formatTime(report.timestamp) }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <ion-icon name="camera-outline" class="empty-icon"></ion-icon>
+      <p>No reports yet. Tap <strong>Capture</strong> to create your first field report.</p>
+    </div>
+  </ng-template>
+
+  <!-- Bottom spacer -->
+  <div style="height: 32px"></div>
 </ion-content>
+
+<!-- Tab Bar -->
+<ion-tab-bar>
+  <ion-tab-button routerLink="/home" routerLinkActive="tab-active">
+    <ion-icon name="home-outline"></ion-icon>
+    <ion-label>Home</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/capture" routerLinkActive="tab-active">
+    <ion-icon name="camera-outline"></ion-icon>
+    <ion-label>Capture</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/reports" routerLinkActive="tab-active">
+    <ion-icon name="list-outline"></ion-icon>
+    <ion-label>Reports</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/settings" routerLinkActive="tab-active">
+    <ion-icon name="settings-outline"></ion-icon>
+    <ion-label>Settings</ion-label>
+  </ion-tab-button>
+</ion-tab-bar>

@@ -1,0 +1,133 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>All Reports</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="goCapture()" fill="clear" color="primary">
+        <ion-icon name="add-circle-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- Search -->
+  <ion-toolbar>
+    <ion-searchbar
+      [(ngModel)]="searchTerm"
+      (ionInput)="onSearch($event)"
+      placeholder="Search reports, tags…"
+      class="custom-searchbar"
+      animated
+    ></ion-searchbar>
+  </ion-toolbar>
+
+  <!-- Category Filter -->
+  <div class="filter-scroll-wrap">
+    <div class="filter-scroll">
+      <div
+        class="filter-chip"
+        *ngFor="let cat of categories"
+        [class.active]="filterCategory === cat"
+        (click)="selectCategory(cat)"
+      >
+        {{ cat === 'all' ? 'All' : cat }}
+      </div>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content class="reports-content" fullscreen>
+
+  <!-- Severity Quick Filter -->
+  <div class="sev-filter-row">
+    <div
+      class="sev-pill"
+      *ngFor="let sev of ['all', 'low', 'medium', 'high', 'critical']"
+      [class.active]="filterSeverity === sev"
+      [attr.data-sev]="sev"
+      (click)="selectSeverity(sev)"
+    >{{ sev }}</div>
+  </div>
+
+  <!-- Count -->
+  <div class="result-count">
+    {{ filteredReports.length }} report{{ filteredReports.length !== 1 ? 's' : '' }}
+    <span *ngIf="searchTerm || filterCategory !== 'all' || filterSeverity !== 'all'"> (filtered)</span>
+  </div>
+
+  <!-- List -->
+  <ion-list lines="none" class="reports-list" *ngIf="filteredReports.length > 0; else emptyState">
+    <ion-item-sliding *ngFor="let report of filteredReports">
+      <ion-item class="report-item" (click)="goDetail(report.id)" button detail="false">
+        <!-- Left photo/placeholder -->
+        <div class="item-thumb" slot="start">
+          <img *ngIf="report.photoDataUrl" [src]="report.photoDataUrl" alt="" />
+          <div *ngIf="!report.photoDataUrl" class="thumb-placeholder">
+            <ion-icon name="image-outline"></ion-icon>
+          </div>
+          <div
+            class="sev-dot"
+            [style.background]="severityColors[report.severity]"
+          ></div>
+        </div>
+
+        <ion-label>
+          <div class="item-meta">
+            <span class="item-cat">{{ report.category }}</span>
+            <span class="item-date">{{ formatDate(report.timestamp) }}</span>
+          </div>
+          <h2 class="item-title">{{ report.title }}</h2>
+          <p class="item-desc">{{ report.description }}</p>
+          <div class="item-tags" *ngIf="report.tags.length > 0">
+            <span class="tag" *ngFor="let tag of report.tags.slice(0, 3)">#{{ tag }}</span>
+          </div>
+        </ion-label>
+
+        <!-- Sync indicator -->
+        <ion-icon
+          slot="end"
+          [name]="report.synced ? 'cloud-done-outline' : 'cloud-upload-outline'"
+          [color]="report.synced ? 'success' : 'medium'"
+          class="sync-icon"
+        ></ion-icon>
+      </ion-item>
+
+      <!-- Swipe to delete -->
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="confirmDelete(report.id)" expandable>
+          <ion-icon name="trash-outline" slot="top"></ion-icon>
+          Delete
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+  </ion-list>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <ion-icon name="search-outline" class="empty-icon"></ion-icon>
+      <h3>No reports found</h3>
+      <p>Try adjusting your search or filters.</p>
+      <ion-button size="small" (click)="goCapture()">Create a Report</ion-button>
+    </div>
+  </ng-template>
+
+  <div style="height: 32px"></div>
+</ion-content>
+
+<!-- Tab Bar -->
+<ion-tab-bar>
+  <ion-tab-button routerLink="/home">
+    <ion-icon name="home-outline"></ion-icon>
+    <ion-label>Home</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/capture">
+    <ion-icon name="camera-outline"></ion-icon>
+    <ion-label>Capture</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/reports" routerLinkActive="tab-active">
+    <ion-icon name="list-outline"></ion-icon>
+    <ion-label>Reports</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/settings">
+    <ion-icon name="settings-outline"></ion-icon>
+    <ion-label>Settings</ion-label>
+  </ion-tab-button>
+</ion-tab-bar>

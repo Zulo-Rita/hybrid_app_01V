@@ -1,0 +1,123 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="settings-content" fullscreen>
+
+  <!-- Reporter Profile -->
+  <div class="settings-section-label">
+    <ion-icon name="person-circle-outline"></ion-icon> Reporter Profile
+  </div>
+  <ion-list lines="none" class="settings-list">
+    <ion-item class="settings-item">
+      <ion-label position="stacked" class="field-label">Name</ion-label>
+      <ion-input [(ngModel)]="reporterName" placeholder="Your full name" clearInput></ion-input>
+    </ion-item>
+    <ion-item class="settings-item">
+      <ion-label position="stacked" class="field-label">Organization</ion-label>
+      <ion-input [(ngModel)]="organization" placeholder="Team or agency" clearInput></ion-input>
+    </ion-item>
+    <ion-item class="settings-item action-item">
+      <ion-button expand="block" (click)="saveProfile()" class="save-btn">
+        Save Profile
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <!-- Preferences -->
+  <div class="settings-section-label">
+    <ion-icon name="options-outline"></ion-icon> Preferences
+  </div>
+  <ion-list lines="none" class="settings-list">
+    <ion-item class="settings-item toggle-item">
+      <ion-label>
+        <p class="toggle-title">Auto-Capture Location</p>
+        <p class="toggle-desc">Automatically get GPS on new reports</p>
+      </ion-label>
+      <ion-toggle [(ngModel)]="autoLocation" (ionChange)="savePrefs()" slot="end" color="primary"></ion-toggle>
+    </ion-item>
+    <ion-item class="settings-item toggle-item">
+      <ion-label>
+        <p class="toggle-title">High-Res Photos</p>
+        <p class="toggle-desc">Capture at full resolution (uses more storage)</p>
+      </ion-label>
+      <ion-toggle [(ngModel)]="highResPhotos" (ionChange)="savePrefs()" slot="end" color="primary"></ion-toggle>
+    </ion-item>
+    <ion-item class="settings-item">
+      <ion-label position="stacked" class="field-label">Default Severity</ion-label>
+      <ion-select [(ngModel)]="defaultSeverity" (ionChange)="savePrefs()" interface="action-sheet" class="sev-select">
+        <ion-select-option value="low">Low</ion-select-option>
+        <ion-select-option value="medium">Medium</ion-select-option>
+        <ion-select-option value="high">High</ion-select-option>
+        <ion-select-option value="critical">Critical</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </ion-list>
+
+  <!-- Stats -->
+  <div class="settings-section-label">
+    <ion-icon name="stats-chart-outline"></ion-icon> Storage
+  </div>
+  <ion-list lines="none" class="settings-list">
+    <ion-item class="settings-item stats-item">
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <span class="stat-val">{{ stats.total }}</span>
+          <span class="stat-lbl">Total</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val synced">{{ stats.synced }}</span>
+          <span class="stat-lbl">Synced</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-val pending">{{ stats.unsynced }}</span>
+          <span class="stat-lbl">Pending</span>
+        </div>
+      </div>
+    </ion-item>
+    <ion-item class="settings-item action-item">
+      <ion-button expand="block" color="danger" fill="outline" (click)="clearAllReports()" class="danger-btn">
+        <ion-icon name="trash-outline" slot="start"></ion-icon>
+        Clear All Reports
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <!-- About -->
+  <div class="settings-section-label">
+    <ion-icon name="information-circle-outline"></ion-icon> About
+  </div>
+  <ion-list lines="none" class="settings-list">
+    <ion-item class="settings-item about-item">
+      <ion-label>
+        <p class="about-app">📡 FieldReport</p>
+        <p class="about-version">Version 1.0.0</p>
+        <p class="about-desc">Professional field documentation app. Capture, locate and report incidents in real time.</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <div style="height: 40px"></div>
+</ion-content>
+
+<!-- Tab Bar -->
+<ion-tab-bar>
+  <ion-tab-button routerLink="/home">
+    <ion-icon name="home-outline"></ion-icon>
+    <ion-label>Home</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/capture">
+    <ion-icon name="camera-outline"></ion-icon>
+    <ion-label>Capture</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/reports">
+    <ion-icon name="list-outline"></ion-icon>
+    <ion-label>Reports</ion-label>
+  </ion-tab-button>
+  <ion-tab-button routerLink="/settings" routerLinkActive="tab-active">
+    <ion-icon name="settings-outline"></ion-icon>
+    <ion-label>Settings</ion-label>
+  </ion-tab-button>
+</ion-tab-bar>
